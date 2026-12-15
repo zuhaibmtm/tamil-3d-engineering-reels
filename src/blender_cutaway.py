@@ -130,9 +130,32 @@ def configure_cycles_gpu(
 
     if hasattr(scene, "cycles"):
         scene.cycles.device = "GPU" if selected_backend else "CPU"
-        scene.cycles.samples = min(samples, 16) if selected_backend else samples
+        scene.cycles.samples = min(samples, 8) if selected_backend else samples
+        if hasattr(scene.cycles, "use_adaptive_sampling"):
+            scene.cycles.use_adaptive_sampling = True
+            scene.cycles.adaptive_threshold = 0.05
         if hasattr(scene.cycles, "use_denoising"):
             scene.cycles.use_denoising = True
+        if selected_backend and hasattr(scene.cycles, "denoising_use_gpu"):
+            scene.cycles.denoising_use_gpu = True
+        if selected_backend == "OPTIX" and hasattr(scene.cycles, "denoiser"):
+            denoiser_items = {
+                item.identifier for item in scene.cycles.bl_rna.properties["denoiser"].enum_items
+            }
+            if "OPTIX" in denoiser_items:
+                scene.cycles.denoiser = "OPTIX"
+        for attr, val in (
+            ("max_bounces", 2),
+            ("diffuse_bounces", 1),
+            ("glossy_bounces", 1),
+            ("transmission_bounces", 2),
+            ("transparent_max_bounces", 2),
+            ("volume_bounces", 0),
+        ):
+            if hasattr(scene.cycles, attr):
+                setattr(scene.cycles, attr, val)
+        if hasattr(scene.render, "use_persistent_data"):
+            scene.render.use_persistent_data = True
 
     print(
         f"[Blender] Using Cycles {'GPU (' + selected_backend + ': ' + ', '.join(gpu_names) + ')' if selected_backend else 'CPU'}",

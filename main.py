@@ -208,6 +208,8 @@ def _render_blender_segment(
         str(out_mp4),
         "--duration",
         f"{duration_sec:.2f}",
+        "--fps",
+        "24",
         "--axis",
         cfg.cutaway_axis,
         "--cutaway-depth",
