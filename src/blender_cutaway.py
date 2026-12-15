@@ -130,7 +130,7 @@ def configure_cycles_gpu(
 
     if hasattr(scene, "cycles"):
         scene.cycles.device = "GPU" if selected_backend else "CPU"
-        scene.cycles.samples = min(samples, 24) if selected_backend else samples
+        scene.cycles.samples = min(samples, 16) if selected_backend else samples
         if hasattr(scene.cycles, "use_denoising"):
             scene.cycles.use_denoising = True
 
