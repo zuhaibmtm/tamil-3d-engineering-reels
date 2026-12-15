@@ -1,0 +1,20 @@
+# Core Python dependencies for Tamil 3D Engineering Reels (9:16 / 1080x1920)
+pydantic>=2.7.0
+google-genai>=1.0.0
+python-dotenv>=1.0.0
+Pillow>=10.4.0
+uharfbuzz>=0.40.0
+skia-python>=130.0
+numpy>=1.26.0
+moviepy>=2.0.0
+faster-whisper>=1.0.3
+manim>=0.18.1
+edge-tts>=6.1.12
+
+# Required System Tools (install separately):
+# 1. Blender 4.x+ (with `blender` on PATH or BLENDER_PATH set in .env)
+# 2. FFmpeg (with `ffmpeg` and `ffprobe` on PATH for MoviePy, Manim, and audio stitching)
+# 3. Font: Place NotoSansTamil-Bold.ttf inside assets/fonts/NotoSansTamil-Bold.ttf
+# 4. Windows Tamil Ligatures (optional, recommended):
+#    Install libraqm + fribidi + harfbuzz DLLs (fribidi-0.dll, libharfbuzz-0.dll, libraqm.dll)
+#    next to your Python executable so Pillow enables ImageFont.Layout.RAQM.

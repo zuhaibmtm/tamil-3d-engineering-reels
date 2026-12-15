@@ -1,0 +1,39 @@
+name: CI Smoke Check
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight verification dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pydantic google-genai python-dotenv Pillow uharfbuzz skia-python numpy edge-tts
+
+      - name: Syntax check all Python modules
+        run: |
+          python -m py_compile src/script_generator.py src/blender_cutaway.py src/manim_physics.py src/hud_compositor.py main.py
+
+      - name: Generate mock Tamil script plan & 1080x1920 HUD preview
+        run: |
+          python src/script_generator.py --topic "How a Jet Engine Works" --mock --out output/_ci_plan.json
+          python main.py --plan output/_ci_plan.json --preview-hud
+
+      - name: Upload HUD preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hud-preview-1080x1920
+          path: output/how_a_jet_engine_works/hud_preview.png
