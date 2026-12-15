@@ -2,7 +2,7 @@
 
 Automated pipeline for generating vertical 9:16 Tamil 3D engineering explainer Reels (inspired by `@ullaennairukku`) using Gemini, Blender EEVEE cutaways, Manim 2D physics diagrams, Edge-TTS, `faster-whisper`, HarfBuzz + Skia Tamil shaping, and MoviePy.
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_USERNAME/tamil-3d-engineering-reels/blob/main/colab_runner.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zuhaibmtm/tamil-3d-engineering-reels/blob/main/colab_runner.ipynb)
 
 ## Project Structure
 - `src/script_generator.py`: Generates structured JSON plans (Tamil narration, 4-item progressive checklist, 2–3 word kinetic caption cues, `blender_3d` vs `manim_2d` scenes).
@@ -14,9 +14,8 @@ Automated pipeline for generating vertical 9:16 Tamil 3D engineering explainer R
 
 ## Quick Start (Google Colab + GitHub)
 1. Push this repo to GitHub (`.env` is gitignored so your API key stays private).
-2. Update `YOUR_USERNAME` in `colab_runner.ipynb` (Cell 1) and the badge URL above.
-3. Open `colab_runner.ipynb` in Google Colab with **Runtime → Change runtime type → T4 GPU**.
-4. Add `GEMINI_API_KEY` under **Colab Secrets** (🔑 icon) if generating new scripts from `--topic`, then run Cells 1–6.
+2. Open `colab_runner.ipynb` in Google Colab with **Runtime → Change runtime type → T4 GPU**.
+3. Add `GEMINI_API_KEY` under **Colab Secrets** (🔑 icon) if generating new scripts from `--topic`, then run Cells 1–6.
 
 ## Quick Start (Local)
 ```powershell
