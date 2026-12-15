@@ -24,6 +24,8 @@ from src.script_generator import (
 logging.basicConfig(
     level=logging.INFO,
     format="[%(levelname)s] %(message)s",
+    stream=sys.stdout,
+    force=True,
 )
 logger = logging.getLogger("reel_pipeline")
 

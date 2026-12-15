@@ -171,7 +171,10 @@ def generate_script_with_gemini(
         f"through the internal working step-by-step matching active_checklist_index 0..3."
     )
 
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=60_000),
+    )
     response = client.models.generate_content(
         model=model_name,
         contents=prompt,
