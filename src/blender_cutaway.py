@@ -57,7 +57,13 @@ def parse_blender_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=20.0,
         help="Camera elevation angle above horizon in degrees",
     )
-    parser.add_argument("--samples", type=int, default=32, help="EEVEE render samples")
+    parser.add_argument("--samples", type=int, default=32, help="Render samples")
+    parser.add_argument(
+        "--engine",
+        choices=["AUTO", "EEVEE", "CYCLES"],
+        default="AUTO",
+        help="AUTO uses Cycles CUDA/OptiX GPU when available, else EEVEE",
+    )
     parser.add_argument(
         "--transparent",
         action="store_true",
@@ -78,6 +84,61 @@ def parse_blender_args(argv: list[str] | None = None) -> argparse.Namespace:
 def clear_scene() -> None:
     """Reset Blender to a clean empty scene."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def configure_cycles_gpu(
+    scene: Any,
+    samples: int,
+    width: int,
+    height: int,
+    fps: int,
+    transparent: bool,
+    allow_cpu_fallback: bool = False,
+) -> bool:
+    """Configure Cycles on CUDA/OptiX GPU (works headlessly on Colab T4 without X11)."""
+    cycles_addon = bpy.context.preferences.addons.get("cycles")
+    if cycles_addon is None:
+        return False
+
+    prefs = cycles_addon.preferences
+    selected_backend = None
+    gpu_names: list[str] = []
+
+    for backend in ("OPTIX", "CUDA"):
+        try:
+            prefs.compute_device_type = backend
+            prefs.get_devices()
+        except Exception:
+            continue
+        gpus = [d for d in prefs.devices if d.type != "CPU"]
+        if gpus:
+            for d in prefs.devices:
+                d.use = d.type != "CPU"
+            selected_backend = backend
+            gpu_names = [d.name for d in gpus]
+            break
+
+    if selected_backend is None and not allow_cpu_fallback:
+        return False
+
+    scene.render.engine = "CYCLES"
+    scene.render.resolution_x = width
+    scene.render.resolution_y = height
+    scene.render.resolution_percentage = 100
+    scene.render.fps = fps
+    scene.render.film_transparent = transparent
+
+    if hasattr(scene, "cycles"):
+        scene.cycles.device = "GPU" if selected_backend else "CPU"
+        scene.cycles.samples = min(samples, 24) if selected_backend else samples
+        if hasattr(scene.cycles, "use_denoising"):
+            scene.cycles.use_denoising = True
+
+    print(
+        f"[Blender] Using Cycles {'GPU (' + selected_backend + ': ' + ', '.join(gpu_names) + ')' if selected_backend else 'CPU'}",
+        flush=True,
+    )
+    return True
 
 
 def configure_eevee(
@@ -515,14 +576,37 @@ def main() -> None:
     scene.frame_start = frame_start
     scene.frame_end = frame_end
 
-    configure_eevee(
-        scene=scene,
-        samples=args.samples,
-        width=args.width,
-        height=args.height,
-        fps=args.fps,
-        transparent=args.transparent,
-    )
+    used_cycles = False
+    if args.engine == "CYCLES":
+        used_cycles = configure_cycles_gpu(
+            scene=scene,
+            samples=args.samples,
+            width=args.width,
+            height=args.height,
+            fps=args.fps,
+            transparent=args.transparent,
+            allow_cpu_fallback=True,
+        )
+    elif args.engine == "AUTO":
+        used_cycles = configure_cycles_gpu(
+            scene=scene,
+            samples=args.samples,
+            width=args.width,
+            height=args.height,
+            fps=args.fps,
+            transparent=args.transparent,
+            allow_cpu_fallback=False,
+        )
+
+    if not used_cycles:
+        configure_eevee(
+            scene=scene,
+            samples=args.samples,
+            width=args.width,
+            height=args.height,
+            fps=args.fps,
+            transparent=args.transparent,
+        )
     configure_output_ffmpeg(scene=scene, out_path=args.out, transparent=args.transparent)
 
     meshes = load_or_build_model(args.model, demo_procedural=args.demo_procedural)

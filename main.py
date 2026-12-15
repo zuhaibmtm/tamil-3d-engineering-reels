@@ -221,12 +221,9 @@ def _render_blender_segment(
         cmd.extend(["--model", str(model_path)])
 
     logger.info("Rendering Blender 3D cutaway -> %s", out_mp4.name)
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run(cmd)
     if res.returncode != 0:
-        raise RuntimeError(
-            f"Blender cutaway render failed (exit {res.returncode}):\n"
-            f"{res.stdout}\n{res.stderr}"
-        )
+        raise RuntimeError(f"Blender cutaway render failed (exit {res.returncode}).")
     return out_mp4
 
 
